@@ -50,6 +50,9 @@ canvas.anim{display:block;width:100%;height:220px;border-radius:10px;background:
     <button onclick="switchTab(4)" id="tab-btn-4" class="tab-btn px-4 py-3.5 text-xs sm:text-sm font-semibold text-gray-400 whitespace-nowrap">✅ Módulo 4 · Validação OMA</button>
     <button onclick="switchTab(5)" id="tab-btn-5" class="tab-btn px-4 py-3.5 text-xs sm:text-sm font-semibold text-gray-400 whitespace-nowrap">🎵 Módulo 5 · Análise Modal</button>
     <button onclick="switchTab(6)" id="tab-btn-6" class="tab-btn px-4 py-3.5 text-xs sm:text-sm font-semibold text-gray-400 whitespace-nowrap">⚔️ Módulo 6 · Comparativo</button>
+    <button onclick="switchTab(7)" id="tab-btn-7" class="tab-btn px-4 py-3.5 text-xs sm:text-sm font-semibold text-gray-400 whitespace-nowrap">🔨 Módulo 7 · Instrumentação</button>
+    <button onclick="switchTab(8)" id="tab-btn-8" class="tab-btn px-4 py-3.5 text-xs sm:text-sm font-semibold text-gray-400 whitespace-nowrap">📐 Módulo 8 · Estimadores FRF</button>
+    <button onclick="switchTab(9)" id="tab-btn-9" class="tab-btn px-4 py-3.5 text-xs sm:text-sm font-semibold text-gray-400 whitespace-nowrap">🌐 Módulo 9 · OMA / FDD</button>
   </div>
 </div>
 </nav>
@@ -554,6 +557,228 @@ canvas.anim{display:block;width:100%;height:220px;border-radius:10px;background:
   </div>
 </section>
 
+<!-- ═══ MÓDULO 7 ═══ -->
+<section id="module-7" class="module-section hidden space-y-4">
+  <div class="flex flex-wrap gap-2 items-center">
+    <span class="text-gray-500 text-xs font-semibold uppercase tracking-wider">Cenários:</span>
+    <button onclick="presetM7(1)" class="px-3 py-1.5 bg-blue-700 hover:bg-blue-600 rounded-lg text-xs font-bold">🔨 Martelo Ponta Dura (Aço)</button>
+    <button onclick="presetM7(2)" class="px-3 py-1.5 bg-amber-700 hover:bg-amber-600 rounded-lg text-xs font-bold">🟤 Martelo Ponta Mole (Borracha)</button>
+    <button onclick="presetM7(3)" class="px-3 py-1.5 bg-purple-700 hover:bg-purple-600 rounded-lg text-xs font-bold">📡 Mass Loading Effect</button>
+    <button onclick="openModal('modal-7')" class="ml-auto px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 rounded-lg text-xs font-bold">📖 RESUMO TEÓRICO</button>
+  </div>
+  <div class="bg-gray-900 border border-gray-700/60 rounded-2xl p-4">
+    <p class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-1">🎬 Martelo de Impacto × Acelerômetro — Ensaio Experimental Animado</p>
+    <p class="text-xs text-gray-500 mb-3">Animação do ensaio modal. Observe o pulso de força e a resposta do acelerômetro. A linha roxa mostra a janela de força (force window).</p>
+    <canvas id="cv-m7" class="anim" style="height:200px"></canvas>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <div class="space-y-4">
+      <div class="bg-gray-900 border border-gray-700/60 rounded-2xl p-4 space-y-3">
+        <h3 class="text-xs font-bold text-blue-400 uppercase tracking-wider border-b border-gray-700 pb-2">🔨 Martelo de Impacto</h3>
+        <div class="space-y-1">
+          <label class="text-gray-300 text-xs font-semibold">Dureza da Ponta</label>
+          <div class="grid grid-cols-2 gap-1 mt-1">
+            <button id="m7-tip-rubber" onclick="setM7Tip('rubber')" class="px-2 py-1.5 bg-green-800/60 border border-green-700 rounded-lg text-xs font-bold text-green-200 ring-2 ring-green-400">🟢 Borracha</button>
+            <button id="m7-tip-plastic" onclick="setM7Tip('plastic')" class="px-2 py-1.5 bg-gray-700 border border-gray-600 rounded-lg text-xs font-bold text-gray-300">🟡 Plástico</button>
+            <button id="m7-tip-steel" onclick="setM7Tip('steel')" class="px-2 py-1.5 bg-gray-700 border border-gray-600 rounded-lg text-xs font-bold text-gray-300">🔵 Aço</button>
+            <button id="m7-tip-hard" onclick="setM7Tip('hard')" class="px-2 py-1.5 bg-gray-700 border border-gray-600 rounded-lg text-xs font-bold text-gray-300">⚪ Aço Duro</button>
+          </div>
+          <div id="m7-tip-info" class="bg-gray-800 rounded-lg p-2 mt-1 text-xs text-gray-400 font-mono">Borracha: Δt≈10ms · banda útil ≈50 Hz</div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between"><label class="text-gray-300 text-xs">Força do Impacto (N)</label><span id="m7-force-lbl" class="text-blue-300 font-mono font-bold text-xs">500,00 N</span></div>
+          <input type="range" id="m7-force" min="50" max="5000" step="50" value="500" oninput="updateM7()">
+        </div>
+      </div>
+      <div class="bg-gray-900 border border-gray-700/60 rounded-2xl p-4 space-y-3">
+        <h3 class="text-xs font-bold text-orange-400 uppercase tracking-wider border-b border-gray-700 pb-2">📡 Acelerômetro</h3>
+        <div class="space-y-1">
+          <label class="text-gray-300 text-xs font-semibold">Tipo de Fixação</label>
+          <div class="grid grid-cols-2 gap-1 mt-1">
+            <button id="m7-mnt-stud" onclick="setM7Mnt('stud')" class="px-2 py-1.5 bg-blue-800/60 border border-blue-700 rounded-lg text-xs font-bold text-blue-200 ring-2 ring-blue-400">🔩 Parafuso</button>
+            <button id="m7-mnt-wax" onclick="setM7Mnt('wax')" class="px-2 py-1.5 bg-gray-700 border border-gray-600 rounded-lg text-xs font-bold text-gray-300">🕯️ Cera</button>
+            <button id="m7-mnt-magnet" onclick="setM7Mnt('magnet')" class="px-2 py-1.5 bg-gray-700 border border-gray-600 rounded-lg text-xs font-bold text-gray-300">🧲 Magneto</button>
+            <button id="m7-mnt-hand" onclick="setM7Mnt('hand')" class="px-2 py-1.5 bg-gray-700 border border-gray-600 rounded-lg text-xs font-bold text-gray-300">✋ Mão</button>
+          </div>
+          <div id="m7-mnt-info" class="bg-gray-800 rounded-lg p-2 mt-1 text-xs text-gray-400 font-mono">Parafuso: fn_montagem ≈ 30 kHz (ideal)</div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between"><label class="text-gray-300 text-xs">Massa do Acelerômetro (g)</label><span id="m7-macc-lbl" class="text-orange-300 font-mono font-bold text-xs">10,00 g</span></div>
+          <input type="range" id="m7-macc" min="1" max="200" step="1" value="10" oninput="updateM7()">
+          <div class="flex justify-between text-xs text-gray-600"><span>1 g (MEMS)</span><span>200 g (industrial)</span></div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between"><label class="text-gray-300 text-xs">Massa da Estrutura (kg)</label><span id="m7-mstruct-lbl" class="text-orange-300 font-mono font-bold text-xs">10,00 kg</span></div>
+          <input type="range" id="m7-mstruct" min="0.1" max="1000" step="0.1" value="10" oninput="updateM7()">
+        </div>
+      </div>
+      <div class="bg-red-950/30 border border-red-800/40 rounded-xl p-3 space-y-1">
+        <p class="text-xs font-bold text-red-400">⚠️ Mass Loading Effect</p>
+        <p id="m7-massload" class="text-xs text-gray-300 font-mono">fₙ original: — Hz → fₙ medida: — Hz</p>
+        <p id="m7-massload-err" class="text-xs text-red-300 font-mono">Erro: — %</p>
+      </div>
+    </div>
+    <div class="lg:col-span-2 space-y-4">
+      <div class="bg-gray-900 border border-gray-700/60 rounded-2xl p-4">
+        <p class="text-xs text-gray-500 mb-2 font-semibold">CONTEÚDO ESPECTRAL DO IMPACTO F(f) vs DUREZA DA PONTA (Avitabile Cap. 4)</p>
+        <div id="chart-m7-force" class="chart-box"></div>
+      </div>
+      <div class="bg-gray-900 border border-gray-700/60 rounded-2xl p-4">
+        <p class="text-xs text-gray-500 mb-2 font-semibold">RESPOSTA EM FREQUÊNCIA DO ACELERÔMETRO H_acc(f) — Zona Útil e Efeito de Montagem</p>
+        <div id="chart-m7-acc" class="chart-box"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MÓDULO 8 ═══ -->
+<section id="module-8" class="module-section hidden space-y-4">
+  <div class="flex flex-wrap gap-2 items-center">
+    <span class="text-gray-500 text-xs font-semibold uppercase tracking-wider">Cenários:</span>
+    <button onclick="presetM8(1)" class="px-3 py-1.5 bg-green-700 hover:bg-green-600 rounded-lg text-xs font-bold">✅ Medição Ideal (sem ruído)</button>
+    <button onclick="presetM8(2)" class="px-3 py-1.5 bg-red-700 hover:bg-red-600 rounded-lg text-xs font-bold">🔴 Ruído na Entrada (H1 falha)</button>
+    <button onclick="presetM8(3)" class="px-3 py-1.5 bg-amber-700 hover:bg-amber-600 rounded-lg text-xs font-bold">🟡 Ruído na Saída (H2 falha)</button>
+    <button onclick="openModal('modal-8')" class="ml-auto px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 rounded-lg text-xs font-bold">📖 RESUMO TEÓRICO</button>
+  </div>
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div class="bg-blue-950/50 border border-blue-800/40 rounded-xl p-3 text-center">
+      <p class="text-xs text-blue-400 font-semibold">Estimador H1</p>
+      <p id="m8-h1-card" class="text-lg font-bold text-blue-300 font-mono mt-1">— mm/N</p>
+    </div>
+    <div class="bg-orange-950/50 border border-orange-800/40 rounded-xl p-3 text-center">
+      <p class="text-xs text-orange-400 font-semibold">Estimador H2</p>
+      <p id="m8-h2-card" class="text-lg font-bold text-orange-300 font-mono mt-1">— mm/N</p>
+    </div>
+    <div class="bg-purple-950/50 border border-purple-800/40 rounded-xl p-3 text-center">
+      <p class="text-xs text-purple-400 font-semibold">Coerência γ²(fₙ)</p>
+      <p id="m8-coh-card" class="text-lg font-bold text-purple-300 font-mono mt-1">—</p>
+    </div>
+    <div class="bg-gray-800 border border-gray-700 rounded-xl p-3 text-center">
+      <p class="text-xs text-gray-400 font-semibold">Erro H1 vs H2</p>
+      <p id="m8-err-card" class="text-lg font-bold text-gray-300 font-mono mt-1">— %</p>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <div class="bg-gray-900 border border-gray-700/60 rounded-2xl p-4 space-y-3">
+      <h3 class="text-xs font-bold text-blue-400 uppercase tracking-wider border-b border-gray-700 pb-2">⚙️ Parâmetros do Sistema</h3>
+      <div class="space-y-1">
+        <div class="flex justify-between"><label class="text-gray-300 text-xs">Freq. Natural fₙ (Hz)</label><span id="m8-fn-lbl" class="text-blue-300 font-mono font-bold text-xs">10,00 Hz</span></div>
+        <input type="range" id="m8-fn" min="1" max="50" step="0.5" value="10" oninput="updateM8()">
+      </div>
+      <div class="space-y-1">
+        <div class="flex justify-between"><label class="text-gray-300 text-xs">Amortecimento ζ (%)</label><span id="m8-zeta-lbl" class="text-blue-300 font-mono font-bold text-xs">2,00 %</span></div>
+        <input type="range" id="m8-zeta" min="0.5" max="15" step="0.5" value="2" oninput="updateM8()">
+      </div>
+      <h3 class="text-xs font-bold text-red-400 uppercase tracking-wider border-b border-gray-700 pb-2 pt-2">🔴 Ruído na Entrada (SNR_in)</h3>
+      <div class="space-y-1">
+        <div class="flex justify-between"><label class="text-gray-300 text-xs">SNR entrada (dB)</label><span id="m8-snrin-lbl" class="text-red-300 font-mono font-bold text-xs">40,00 dB</span></div>
+        <input type="range" id="m8-snrin" min="5" max="60" step="1" value="40" oninput="updateM8()">
+        <div class="flex justify-between text-xs text-gray-600"><span>5 dB (muito ruído)</span><span>60 dB (ideal)</span></div>
+      </div>
+      <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider border-b border-gray-700 pb-2 pt-2">🟡 Ruído na Saída (SNR_out)</h3>
+      <div class="space-y-1">
+        <div class="flex justify-between"><label class="text-gray-300 text-xs">SNR saída (dB)</label><span id="m8-snrout-lbl" class="text-amber-300 font-mono font-bold text-xs">40,00 dB</span></div>
+        <input type="range" id="m8-snrout" min="5" max="60" step="1" value="40" oninput="updateM8()">
+        <div class="flex justify-between text-xs text-gray-600"><span>5 dB (muito ruído)</span><span>60 dB (ideal)</span></div>
+      </div>
+      <h3 class="text-xs font-bold text-green-400 uppercase tracking-wider border-b border-gray-700 pb-2 pt-2">📊 Médias (Averaging)</h3>
+      <div class="space-y-1">
+        <div class="flex justify-between"><label class="text-gray-300 text-xs">Número de médias</label><span id="m8-avg-lbl" class="text-green-300 font-mono font-bold text-xs">1</span></div>
+        <input type="range" id="m8-avg" min="1" max="5" step="1" value="1" oninput="updateM8()">
+        <div class="flex justify-between text-xs text-gray-600"><span>1</span><span>32 médias</span></div>
+      </div>
+    </div>
+    <div class="lg:col-span-2 space-y-4">
+      <div class="bg-gray-900 border border-gray-700/60 rounded-2xl p-4">
+        <p class="text-xs text-gray-500 mb-2 font-semibold">ESTIMADORES FRF: H1, H2 e Hv — Compare com FRF Real (Avitabile Cap. 6)</p>
+        <div id="chart-m8-frf" class="chart-box"></div>
+      </div>
+      <div class="bg-gray-900 border border-gray-700/60 rounded-2xl p-4">
+        <p class="text-xs text-gray-500 mb-2 font-semibold">COERÊNCIA γ²(f) — Diagnóstico da Qualidade da Medição</p>
+        <div id="chart-m8-coh" class="chart-box"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MÓDULO 9 ═══ -->
+<section id="module-9" class="module-section hidden space-y-4">
+  <div class="flex flex-wrap gap-2 items-center">
+    <span class="text-gray-500 text-xs font-semibold uppercase tracking-wider">Cenários:</span>
+    <button onclick="presetM9(1)" class="px-3 py-1.5 bg-blue-700 hover:bg-blue-600 rounded-lg text-xs font-bold">🌉 Ponte — 2 Sensores</button>
+    <button onclick="presetM9(2)" class="px-3 py-1.5 bg-amber-700 hover:bg-amber-600 rounded-lg text-xs font-bold">⚠️ Efeito do Ruído</button>
+    <button onclick="presetM9(3)" class="px-3 py-1.5 bg-purple-700 hover:bg-purple-600 rounded-lg text-xs font-bold">🔬 FDD vs Half-Power</button>
+    <button onclick="openModal('modal-9')" class="ml-auto px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 rounded-lg text-xs font-bold">📖 RESUMO TEÓRICO</button>
+  </div>
+  <div class="bg-gray-900 border border-gray-700/60 rounded-2xl p-4">
+    <p class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-1">🌐 OMA — Viga com Excitação Ambiental (Tráfego + Vento)</p>
+    <p class="text-xs text-gray-500 mb-3">Excitação desconhecida (ambiente). Sensores captam resposta. O FDD extrai frequências e formas modais sem conhecer a força.</p>
+    <canvas id="cv-m9" class="anim" style="height:180px"></canvas>
+  </div>
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div class="bg-blue-950/50 border border-blue-800/40 rounded-xl p-3 text-center">
+      <p class="text-xs text-blue-400 font-semibold">Modo 1 identificado</p>
+      <p id="m9-f1-card" class="text-xl font-bold text-blue-300 font-mono mt-1">— Hz</p>
+    </div>
+    <div class="bg-purple-950/50 border border-purple-800/40 rounded-xl p-3 text-center">
+      <p class="text-xs text-purple-400 font-semibold">Modo 2 identificado</p>
+      <p id="m9-f2-card" class="text-xl font-bold text-purple-300 font-mono mt-1">— Hz</p>
+    </div>
+    <div class="bg-orange-950/50 border border-orange-800/40 rounded-xl p-3 text-center">
+      <p class="text-xs text-orange-400 font-semibold">Nº Sensores</p>
+      <p id="m9-ns-card" class="text-xl font-bold text-orange-300 font-mono mt-1">—</p>
+    </div>
+    <div class="bg-gray-800 border border-gray-700 rounded-xl p-3 text-center">
+      <p class="text-xs text-gray-400 font-semibold">Erro FDD vs Real</p>
+      <p id="m9-err-card" class="text-xl font-bold text-gray-300 font-mono mt-1">— %</p>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <div class="bg-gray-900 border border-gray-700/60 rounded-2xl p-4 space-y-3">
+      <h3 class="text-xs font-bold text-blue-400 uppercase tracking-wider border-b border-gray-700 pb-2">⚙️ Parâmetros OMA</h3>
+      <div class="space-y-1">
+        <div class="flex justify-between"><label class="text-gray-300 text-xs">Freq. Fundamental f₁ (Hz)</label><span id="m9-f1-lbl" class="text-blue-300 font-mono font-bold text-xs">2,00 Hz</span></div>
+        <input type="range" id="m9-f1" min="0.5" max="10" step="0.1" value="2" oninput="updateM9()">
+      </div>
+      <div class="space-y-1">
+        <div class="flex justify-between"><label class="text-gray-300 text-xs">Amortecimento ζ (%)</label><span id="m9-zeta-lbl" class="text-blue-300 font-mono font-bold text-xs">2,00 %</span></div>
+        <input type="range" id="m9-zeta" min="0.5" max="10" step="0.5" value="2" oninput="updateM9()">
+      </div>
+      <div class="space-y-1">
+        <div class="flex justify-between"><label class="text-gray-300 text-xs">Nº de Sensores</label><span id="m9-ns-lbl" class="text-blue-300 font-mono font-bold text-xs">4</span></div>
+        <input type="range" id="m9-ns" min="2" max="8" step="1" value="4" oninput="updateM9()">
+        <div class="flex justify-between text-xs text-gray-600"><span>2</span><span>8 sensores</span></div>
+      </div>
+      <div class="space-y-1">
+        <div class="flex justify-between"><label class="text-gray-300 text-xs">Ruído Ambiental (%)</label><span id="m9-noise-lbl" class="text-amber-300 font-mono font-bold text-xs">5,00 %</span></div>
+        <input type="range" id="m9-noise" min="0" max="50" step="1" value="5" oninput="updateM9()">
+        <div class="flex justify-between text-xs text-gray-600"><span>0 % (ideal)</span><span>50 % (severo)</span></div>
+      </div>
+      <div class="space-y-1">
+        <div class="flex justify-between"><label class="text-gray-300 text-xs">Modos a Identificar</label><span id="m9-nm-lbl" class="text-blue-300 font-mono font-bold text-xs">3</span></div>
+        <input type="range" id="m9-nm" min="1" max="4" step="1" value="3" oninput="updateM9()">
+      </div>
+      <div class="bg-blue-950/40 border border-blue-800/40 rounded-xl p-3 space-y-1 text-xs font-mono text-gray-400">
+        <p class="text-blue-300 font-bold">Algoritmo FDD</p>
+        <p>1. G_yy(ω) = Σ Y_i·Y_j* / N</p>
+        <p>2. SVD: G = U·Σ·Vᴴ</p>
+        <p>3. σ₁(ω) → picos = fₙ</p>
+        <p>4. U₁ no pico = forma modal</p>
+      </div>
+    </div>
+    <div class="lg:col-span-2 space-y-4">
+      <div class="bg-gray-900 border border-gray-700/60 rounded-2xl p-4">
+        <p class="text-xs text-gray-500 mb-2 font-semibold">1º VALOR SINGULAR da Matriz PSD G_yy(ω) — Picos = Frequências Naturais (Brincker Cap. 7)</p>
+        <div id="chart-m9-sv" class="chart-box"></div>
+      </div>
+      <div class="bg-gray-900 border border-gray-700/60 rounded-2xl p-4">
+        <p class="text-xs text-gray-500 mb-2 font-semibold">FORMAS MODAIS IDENTIFICADAS — Vetores Singulares nos Picos do FDD</p>
+        <div id="chart-m9-modes" class="chart-box"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <!-- ═══ MODAIS ═══ -->
@@ -712,6 +937,80 @@ r = f/fₙ                    — Razão de frequências</div>
   </div>
 </div>
 
+<div id="modal-7" class="modal-overlay" onclick="closeOut(event,'modal-7')">
+  <div class="bg-gray-900 border border-gray-700 rounded-2xl p-7 w-full max-w-2xl mx-4 max-h-[88vh] overflow-y-auto shadow-2xl">
+    <div class="flex justify-between items-start mb-5"><h2 class="text-lg font-bold text-blue-300">📖 Módulo 7 — Instrumentação: Sensores e Martelo</h2><button onclick="closeModal('modal-7')" class="text-gray-500 hover:text-white text-3xl leading-none">&times;</button></div>
+    <div class="space-y-4 text-sm text-gray-300 leading-relaxed">
+      <div class="math-blk">F(f) = F₀ · sinc(f·Δt)   — Espectro do impacto
+f_útil ≈ 1/(π·Δt)        — Banda útil da ponta
+H_acc(f) = 1/√[(1−r²)²+(2ζr)²]  — Resp. do sensor
+f_n_loaded = f_n·√[M/(M+m_acc)]  — Mass loading</div>
+      <div class="bg-blue-950/60 border border-blue-800/40 rounded-xl p-4 space-y-2">
+        <p class="text-blue-200 font-semibold">🔨 Dureza da Ponta (Avitabile Cap. 4)</p>
+        <table class="w-full text-xs"><thead><tr class="text-blue-300"><th class="text-left">Ponta</th><th class="text-center">Δt</th><th class="text-center">Banda útil</th><th class="text-center">Uso</th></tr></thead>
+        <tbody class="text-gray-400"><tr class="border-t border-gray-700"><td class="py-1">Borracha</td><td class="text-center">~10 ms</td><td class="text-center text-red-400">~50 Hz</td><td class="text-center">Freq. muito baixa</td></tr>
+        <tr class="border-t border-gray-700"><td>Plástico</td><td class="text-center">~2 ms</td><td class="text-center text-yellow-400">~250 Hz</td><td class="text-center">Estruturas civis</td></tr>
+        <tr class="border-t border-gray-700"><td>Aço</td><td class="text-center">~0,2 ms</td><td class="text-center text-green-400">~2500 Hz</td><td class="text-center">Estruturas metálicas</td></tr>
+        <tr class="border-t border-gray-700"><td>Aço duro</td><td class="text-center">~0,05 ms</td><td class="text-center text-blue-400">&gt;5000 Hz</td><td class="text-center">Componentes rígidos</td></tr></tbody></table>
+      </div>
+      <div class="bg-orange-950/60 border border-orange-800/40 rounded-xl p-4 space-y-2">
+        <p class="text-orange-200 font-semibold">📡 Fixação do Acelerômetro (Avitabile Cap. 5)</p>
+        <table class="w-full text-xs"><thead><tr class="text-orange-300"><th class="text-left">Método</th><th class="text-center">fn montagem</th><th class="text-center">Uso</th></tr></thead>
+        <tbody class="text-gray-400"><tr class="border-t border-gray-700"><td class="py-1">Parafuso</td><td class="text-center text-blue-400">~30 kHz</td><td class="text-center">Referência — melhor</td></tr>
+        <tr class="border-t border-gray-700"><td>Cera</td><td class="text-center text-green-400">~10 kHz</td><td class="text-center">Laboratório</td></tr>
+        <tr class="border-t border-gray-700"><td>Magneto</td><td class="text-center text-yellow-400">~7 kHz</td><td class="text-center">Campo em aço</td></tr>
+        <tr class="border-t border-gray-700"><td>Mão (hand-held)</td><td class="text-center text-red-400">~1 kHz</td><td class="text-center">Evitar — impreciso</td></tr></tbody></table>
+      </div>
+      <div class="bg-red-950/60 border border-red-800/40 rounded-xl p-4"><p class="text-red-200 font-semibold mb-1">⚠️ Mass Loading em OAEs</p><p>Em pontes leves (passarelas), um acelerômetro de 200 g pode reduzir fₙ em 5–20%. Use acelerômetros MEMS (&lt;5 g) ou verifique: fₙ_loaded/fₙ = √[M/(M+m_acc)].</p></div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-8" class="modal-overlay" onclick="closeOut(event,'modal-8')">
+  <div class="bg-gray-900 border border-gray-700 rounded-2xl p-7 w-full max-w-2xl mx-4 max-h-[88vh] overflow-y-auto shadow-2xl">
+    <div class="flex justify-between items-start mb-5"><h2 class="text-lg font-bold text-blue-300">📖 Módulo 8 — Estimadores FRF: H1, H2 e Hv</h2><button onclick="closeModal('modal-8')" class="text-gray-500 hover:text-white text-3xl leading-none">&times;</button></div>
+    <div class="space-y-4 text-sm text-gray-300 leading-relaxed">
+      <div class="math-blk">H1(f) = S_xy / S_xx  → sub-estima com ruído na entrada
+H2(f) = S_yy / S_yx  → super-estima com ruído na saída
+Hv(f) = √(H1·H2)    → ruído em ambos os canais
+γ²(f) = H1/H2 = |S_xy|²/(S_xx·S_yy)
+Averaging N: ruído aleatório ∝ 1/√N · bias não reduz!</div>
+      <div class="bg-blue-950/60 border border-blue-800/40 rounded-xl p-4 space-y-2">
+        <p class="text-blue-200 font-semibold">🧠 Quando usar cada estimador (Avitabile Cap. 6)</p>
+        <p><strong class="text-blue-300">H1:</strong> Ruído predominantemente na saída (resposta). Mais comum — martelo de impacto com força limpa.</p>
+        <p><strong class="text-amber-300">H2:</strong> Ruído predominantemente na entrada (força). Raro — shaker com muita perturbação ambiente.</p>
+        <p><strong class="text-green-300">Hv:</strong> Ruído em ambos. Uso geral quando incerteza sobre origem do ruído.</p>
+      </div>
+      <div class="bg-purple-950/60 border border-purple-800/40 rounded-xl p-4"><p class="text-purple-200 font-semibold mb-1">📊 Regra de Ouro do γ²</p><p>Teste: γ² = H1/H2. Se γ²≈1 → H1≈H2 → medição confiável. Se γ²&lt;0,9 → PARE e investigue: fixação do sensor, duplo impacto no martelo, não-linearidade, ruído elétrico.</p></div>
+      <div class="bg-emerald-950/60 border border-emerald-800/40 rounded-xl p-4"><p class="text-emerald-200 font-semibold mb-1">💡 Averaging em OAEs</p><p>Com vibração ambiental (OMA), usa-se 100–1000 blocos de tempo. Cada bloco é uma "média". Ruído aleatório cai em 1/√N → com 100 médias, redução de 10×. Mas o bias (H1 vs H2) persiste — escolha o estimador certo!</p></div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-9" class="modal-overlay" onclick="closeOut(event,'modal-9')">
+  <div class="bg-gray-900 border border-gray-700 rounded-2xl p-7 w-full max-w-2xl mx-4 max-h-[88vh] overflow-y-auto shadow-2xl">
+    <div class="flex justify-between items-start mb-5"><h2 class="text-lg font-bold text-blue-300">📖 Módulo 9 — OMA: Método FDD</h2><button onclick="closeModal('modal-9')" class="text-gray-500 hover:text-white text-3xl leading-none">&times;</button></div>
+    <div class="space-y-4 text-sm text-gray-300 leading-relaxed">
+      <div class="math-blk">G_yy(ω) = Σ [ φₙ·φₙᵀ·|Hₙ(ω)|² ] + G_nn
+SVD:  G_yy(ω) = U(ω)·Σ(ω)·Vᴴ(ω)
+σ₁(ω) = 1º valor singular → pico em ω = ωₙ
+U₁(ωₙ) = 1º vetor singular → forma modal φₙ</div>
+      <div class="bg-blue-950/60 border border-blue-800/40 rounded-xl p-4 space-y-2">
+        <p class="text-blue-200 font-semibold">🔑 Por que OMA funciona sem conhecer a força?</p>
+        <p>Assumimos excitação branca (PSD flat). Então G_yy(ω) ∝ H(ω)·H*(ω). Os picos de G_yy ocorrem exatamente onde os picos de |H(ω)|² ocorrem → frequências naturais!</p>
+        <p>Com N sensores, G_yy é uma matriz N×N. A SVD decompõe as contribuições de cada modo — cada modo aparece num valor singular separado (se modos são bem separados).</p>
+      </div>
+      <div class="bg-orange-950/60 border border-orange-800/40 rounded-xl p-4 space-y-1">
+        <p class="text-orange-200 font-semibold">📊 FDD vs EFDD vs SSI-COV (Brincker Cap. 7–9)</p>
+        <p><strong class="text-blue-300">FDD:</strong> Simples, rápido, preciso para fₙ. Não estima ζ diretamente.</p>
+        <p><strong class="text-purple-300">EFDD:</strong> Extended FDD — extrai a IRF de cada modo → estima ζ por decaimento.</p>
+        <p><strong class="text-green-300">SSI-COV:</strong> Stochastic Subspace Identification — mais robusto para modos próximos e ζ baixo. Padrão em OAEs de pontes.</p>
+      </div>
+      <div class="bg-emerald-950/60 border border-emerald-800/40 rounded-xl p-4"><p class="text-emerald-200 font-semibold mb-1">🌉 OMA em Pontes (Brincker Cap. 10)</p><p>Tráfego + vento = excitação ambiental suficiente para identificar os 3–5 primeiros modos. Posicionar sensores nos antinós dos modos de interesse. Evitar sensores nos nós (φₙ=0) — o modo não aparece naquele sensor!</p></div>
+    </div>
+  </div>
+</div>
+
 <script>
 'use strict';
 // ═══════════════════════════════════════════
@@ -784,6 +1083,9 @@ function switchTab(n){
     if(n===4&&!S4.on)drawM4cv();
     if(n===5){updateM5();if(!S5.on)drawM5cv();}
     if(n===6){updateM6();if(!S6.on)drawM6cv();}
+    if(n===7){updateM7();if(!S7.on)drawM7cv();}
+    if(n===8)updateM8();
+    if(n===9){updateM9();if(!S9.on)drawM9cv();}
   },80);
 }
 function openModal(id){document.getElementById(id).classList.add('open');}
@@ -2023,10 +2325,412 @@ function presetM6(n){
 }
 
 // ═══════════════════════════════════════════
+// MÓDULO 7 — INSTRUMENTAÇÃO
+// ═══════════════════════════════════════════
+const S7={on:false,t:0,raf:null,prev:0,hit:false,hitT:-99};
+let M7_TIP='rubber', M7_MNT='stud';
+const M7_TIPS={rubber:{dt:0.010,label:'Borracha',band:50,color:'#22c55e'},plastic:{dt:0.002,label:'Plástico',band:250,color:'#eab308'},steel:{dt:0.0002,label:'Aço',band:2500,color:'#3b82f6'},hard:{dt:0.00005,label:'Aço Duro',band:5000,color:'#a78bfa'}};
+const M7_MNTS={stud:{fn:30000,label:'Parafuso',color:'#3b82f6'},wax:{fn:10000,label:'Cera',color:'#22c55e'},magnet:{fn:7000,label:'Magneto',color:'#eab308'},hand:{fn:1000,label:'Mão',color:'#ef4444'}};
+
+function setM7Tip(t){
+  M7_TIP=t;
+  const inf={rubber:'Borracha: Δt≈10ms · banda útil ≈50 Hz · use em pontes e edifícios',plastic:'Plástico: Δt≈2ms · banda útil ≈250 Hz · uso geral estrutural',steel:'Aço: Δt≈0,2ms · banda útil ≈2500 Hz · estruturas metálicas',hard:'Aço Duro: Δt≈0,05ms · banda útil >5000 Hz · componentes rígidos'};
+  Object.keys(M7_TIPS).forEach(k=>{const el=document.getElementById('m7-tip-'+k);const c=M7_TIPS[k].color;el.className='px-2 py-1.5 rounded-lg text-xs font-bold border '+(k===t?`ring-2 ring-[${c}] bg-gray-700 border-gray-500 text-white`:'bg-gray-700 border-gray-600 text-gray-300');});
+  document.getElementById('m7-tip-info').textContent=inf[t];
+  updateM7();
+}
+function setM7Mnt(m){
+  M7_MNT=m;
+  const inf={stud:'Parafuso: fn_montagem ≈ 30 kHz · referência — melhor qualidade',wax:'Cera: fn_montagem ≈ 10 kHz · laboratório — bom',magnet:'Magneto: fn_montagem ≈ 7 kHz · campo em estrutura de aço',hand:'Mão (hand-held): fn_montagem ≈ 1 kHz · evitar — impreciso!'};
+  Object.keys(M7_MNTS).forEach(k=>{const el=document.getElementById('m7-mnt-'+k);el.className='px-2 py-1.5 rounded-lg text-xs font-bold border '+(k===m?'ring-2 ring-blue-400 bg-blue-800/60 border-blue-700 text-blue-200':'bg-gray-700 border-gray-600 text-gray-300');});
+  document.getElementById('m7-mnt-info').textContent=inf[m];
+  updateM7();
+}
+
+function updateM7(){
+  const F0=+document.getElementById('m7-force').value;
+  const mAcc=+document.getElementById('m7-macc').value/1000; // kg
+  const mStruct=+document.getElementById('m7-mstruct').value; // kg
+  document.getElementById('m7-force-lbl').textContent=formatValue(F0)+' N';
+  document.getElementById('m7-macc-lbl').textContent=formatValue(+document.getElementById('m7-macc').value)+' g';
+  document.getElementById('m7-mstruct-lbl').textContent=formatValue(mStruct)+' kg';
+
+  // Mass loading
+  const fnOrig=10; // reference 10 Hz structure
+  const fnLoaded=fnOrig*Math.sqrt(mStruct/(mStruct+mAcc));
+  const mlErr=Math.abs(fnOrig-fnLoaded)/fnOrig*100;
+  document.getElementById('m7-massload').textContent='fₙ original: '+formatValue(fnOrig)+' Hz → fₙ medida: '+formatValue(fnLoaded)+' Hz';
+  document.getElementById('m7-massload-err').textContent='Erro: '+formatValue(mlErr)+' % '+(mlErr>5?'⚠️ SIGNIFICATIVO':'✅ Aceitável');
+
+  const tip=M7_TIPS[M7_TIP];
+  const mnt=M7_MNTS[M7_MNT];
+  const NF=500;
+  const fmax=Math.max(tip.band*3,mnt.fn*0.05,500);
+  const fs=linspace(0.1,fmax,NF);
+
+  // Force spectrum: sinc²
+  const Ff=fs.map(f=>{const x=Math.PI*f*tip.dt;return F0*Math.abs(x<1e-9?1:Math.sin(x)/x);});
+
+  // All tip comparison (faint)
+  const tipTraces=Object.entries(M7_TIPS).map(([k,v])=>{
+    const y=fs.map(f=>{const x=Math.PI*f*v.dt;return F0*Math.abs(x<1e-9?1:Math.sin(x)/x);});
+    return{x:fs,y,mode:'lines',name:v.label,line:{color:k===M7_TIP?v.color:v.color+'55',width:k===M7_TIP?2.5:1,dash:k===M7_TIP?'solid':'dot'},opacity:k===M7_TIP?1:0.5};
+  });
+  // Useful band annotation
+  const lf=BL('Frequência (Hz)','|F(f)| (N)');
+  lf.xaxis.type='log';lf.xaxis.tickformat=',.0f';
+  lf.shapes=[{type:'line',x0:tip.band,x1:tip.band,y0:0,y1:F0,line:{color:'#fbbf24',width:1.5,dash:'dot'}}];
+  lf.annotations=[{x:Math.log10(tip.band),y:F0*0.85,text:'Banda útil: '+formatValue(tip.band)+' Hz',showarrow:false,font:{color:'#fbbf24',size:10,family:'monospace'}}];
+  Plotly.react('chart-m7-force',tipTraces,lf,PLO);
+
+  // Accelerometer frequency response
+  const faccMax=mnt.fn*1.3;
+  const fa=linspace(1,faccMax,NF);
+  const zAcc=0.01; // piezo: very low damping
+  const Hacc=fa.map(f=>{const r=f/mnt.fn;return 1/Math.sqrt((1-r*r)**2+(2*zAcc*r)**2);});
+  // All mounting comparisons
+  const mntTraces=Object.entries(M7_MNTS).map(([k,v])=>{
+    const fam=linspace(1,v.fn*1.3,NF);
+    const y=fam.map(f=>{const r=f/v.fn;return 1/Math.sqrt((1-r*r)**2+(2*0.01*r)**2);});
+    return{x:fam,y,mode:'lines',name:v.label+' (fn='+Math.round(v.fn/1000)+'kHz)',line:{color:k===M7_MNT?v.color:v.color+'55',width:k===M7_MNT?2.5:1,dash:k===M7_MNT?'solid':'dot'}};
+  });
+  const la=BL('Frequência (Hz)','|H_acc(f)|');
+  la.xaxis.type='log';la.xaxis.tickformat=',.0f';
+  la.yaxis.range=[0,2.5];
+  la.shapes=[
+    {type:'rect',x0:1,x1:mnt.fn*0.8,y0:0.9,y1:1.1,fillcolor:'rgba(74,222,128,.08)',line:{width:0}},
+    {type:'line',x0:mnt.fn*0.8,x1:mnt.fn*0.8,y0:0,y1:2.5,line:{color:'#fbbf24',width:1.5,dash:'dot'}}
+  ];
+  la.annotations=[{x:Math.log10(mnt.fn*0.4),y:2.3,text:'Zona útil (±10%)',showarrow:false,font:{color:'#4ade80',size:10,family:'monospace'}}];
+  Plotly.react('chart-m7-acc',mntTraces,la,PLO);
+  drawM7cv();
+}
+
+function drawM7cv(){
+  const r=cvSetup('cv-m7');if(!r)return;
+  const{ctx,W,H}=r;
+  cvGrid(ctx,0,0,W,H,14,5);
+  const t=S7.t;
+  const tip=M7_TIPS[M7_TIP];
+  const mnt=M7_MNTS[M7_MNT];
+  // Beam (structure)
+  const bx0=80,bx1=W-80,by=H*0.52;
+  ctx.fillStyle='#1e3a5f';ctx.fillRect(bx0,by-8,bx1-bx0,16);
+  ctx.strokeStyle='#3b82f6';ctx.lineWidth=2;ctx.strokeRect(bx0,by-8,bx1-bx0,16);
+  // Supports
+  supportTop(ctx,bx0,by+8,40);groundLine(ctx,bx0,by+30,40);
+  supportTop(ctx,bx1,by+8,40);groundLine(ctx,bx1,by+30,40);
+  // Sensors (triangles on beam)
+  const ns=4;
+  for(let i=0;i<ns;i++){
+    const sx=bx0+(bx1-bx0)*(i+1)/(ns+1);
+    ctx.fillStyle=mnt.color;ctx.beginPath();ctx.arc(sx,by-18,6,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#374151';ctx.fillRect(sx-1,by-18,2,10);
+    ctx.font='7px monospace';ctx.fillStyle='#94a3b8';ctx.textAlign='center';ctx.fillText('S'+(i+1),sx,by-27);
+  }
+  // Hammer animation
+  const hamT=S7.hitT>=0?t-S7.hitT:-1;
+  const hamProgress=hamT>=0&&hamT<0.3?hamT/0.3:hamT>=0.3&&hamT<0.5?(0.5-hamT)/0.2:0;
+  const hamX=W*0.5;const hamY0=H*0.12;
+  const hamSwing=hamProgress*H*0.25;
+  ctx.save();ctx.translate(hamX,hamY0+hamSwing);
+  // Handle
+  ctx.fillStyle='#92400e';ctx.fillRect(-4,0,8,40);
+  // Head
+  ctx.fillStyle=tip.color;ctx.fillRect(-14,38,28,20);
+  ctx.font='8px monospace';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(tip.label,0,52);
+  ctx.restore();
+  // Impact pulse on beam
+  if(hamT>=0&&hamT<tip.dt*5000){
+    const pulse=Math.exp(-hamT/(tip.dt*1000))*Math.sin(hamT*1000);
+    ctx.beginPath();ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;
+    ctx.moveTo(hamX,by-8);ctx.lineTo(hamX,by-8-pulse*20);ctx.stroke();
+  }
+  // Response wave on beam
+  if(hamT>0){
+    const decay=Math.exp(-hamT*2);
+    for(let i=0;i<20;i++){
+      const xi=i/19;const bxc=bx0+xi*(bx1-bx0);
+      const y=by+decay*Math.sin(Math.PI*xi)*Math.sin(2*Math.PI*10*hamT-xi*4)*8;
+      if(i===0)ctx.moveTo(bxc,y);
+      i===0?(ctx.beginPath(),ctx.moveTo(bxc,y)):ctx.lineTo(bxc,y);
+    }
+    ctx.strokeStyle='#60a5fa';ctx.lineWidth=1.5;ctx.stroke();
+  }
+  // Force window illustration
+  if(hamT>=0&&hamT<0.5){
+    const winW=(bx1-bx0)*0.15;
+    ctx.fillStyle='rgba(167,139,250,0.15)';ctx.fillRect(hamX-winW/2,by-30,winW,22);
+    ctx.strokeStyle='#a78bfa';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.strokeRect(hamX-winW/2,by-30,winW,22);ctx.setLineDash([]);
+    ctx.font='8px monospace';ctx.fillStyle='#a78bfa';ctx.textAlign='center';ctx.fillText('Force Window',hamX,by+0);
+  }
+  // HUD
+  ctx.textAlign='left';ctx.font='bold 10px monospace';ctx.fillStyle='#94a3b8';
+  ctx.fillText('Ponta: '+tip.label+'  |  Fixação: '+mnt.label+'  |  Banda útil: '+formatValue(tip.band)+' Hz',8,H-8);
+  // Hit instruction
+  if(!S7.on){ctx.textAlign='center';ctx.font='bold 12px monospace';ctx.fillStyle='#60a5fa';ctx.fillText('▶ Iniciar para animar o martelo',W/2,H*0.2);}
+}
+
+function m7Loop(ts){
+  if(!S7.on)return;
+  const dt=S7.prev?(ts-S7.prev)/1000:0;S7.prev=ts;S7.t+=dt;
+  // Auto-hit every 2 seconds
+  if(S7.t-S7.hitT>2){S7.hitT=S7.t;}
+  drawM7cv();
+  S7.raf=requestAnimationFrame(m7Loop);
+}
+function m7Toggle(){S7.on=!S7.on;document.getElementById('btn-m7-play')?document.getElementById('btn-m7-play').textContent=S7.on?'⏸ Pausar':'▶ Iniciar':null;if(S7.on){S7.prev=0;S7.raf=requestAnimationFrame(m7Loop);}else cancelAnimationFrame(S7.raf);}
+function m7Reset(){cancelAnimationFrame(S7.raf);S7.on=false;S7.t=0;S7.prev=0;S7.hitT=-99;drawM7cv();}
+function presetM7(n){
+  if(n===1){setM7Tip('steel');setM7Mnt('stud');document.getElementById('m7-force').value=500;document.getElementById('m7-macc').value=10;document.getElementById('m7-mstruct').value=100;}
+  else if(n===2){setM7Tip('rubber');setM7Mnt('magnet');document.getElementById('m7-force').value=500;document.getElementById('m7-macc').value=10;document.getElementById('m7-mstruct').value=100;}
+  else{setM7Tip('steel');setM7Mnt('hand');document.getElementById('m7-force').value=500;document.getElementById('m7-macc').value=150;document.getElementById('m7-mstruct').value=2;}
+  updateM7();
+}
+
+// ═══════════════════════════════════════════
+// MÓDULO 8 — ESTIMADORES FRF H1 H2 Hv
+// ═══════════════════════════════════════════
+function updateM8(){
+  const fn=+document.getElementById('m8-fn').value;
+  const z=+document.getElementById('m8-zeta').value/100;
+  const snrInDB=+document.getElementById('m8-snrin').value;
+  const snrOutDB=+document.getElementById('m8-snrout').value;
+  const avgIdx=+document.getElementById('m8-avg').value;
+  const avgN=[1,4,8,16,32][avgIdx-1];
+  document.getElementById('m8-fn-lbl').textContent=formatValue(fn)+' Hz';
+  document.getElementById('m8-zeta-lbl').textContent=formatValue(z*100)+' %';
+  document.getElementById('m8-snrin-lbl').textContent=formatValue(snrInDB)+' dB';
+  document.getElementById('m8-snrout-lbl').textContent=formatValue(snrOutDB)+' dB';
+  document.getElementById('m8-avg-lbl').textContent=avgN;
+
+  const snrIn=Math.pow(10,snrInDB/20);
+  const snrOut=Math.pow(10,snrOutDB/20);
+  const sqrtN=Math.sqrt(avgN);
+
+  const NF=500;const fmin=fn*0.3,fmax=fn*2;
+  const wn=2*Math.PI*fn;
+  const fArr=linspace(fmin,fmax,NF);
+  const Htrue=fArr.map(f=>{const r=f/fn;return(1/(z*fn*2*Math.PI*2))/Math.sqrt((1-r*r)**2+(2*z*r)**2);});
+  const Hmax=Math.max(...Htrue);
+  const HnTrue=Htrue.map(v=>v/Hmax);
+
+  // H1: biased DOWN by input noise (H1 = H·γ²_effective_in)
+  const H1=fArr.map((f,i)=>{
+    const r=f/fn;
+    const snrEff=HnTrue[i]*snrIn*sqrtN;
+    const gamma2=snrEff*snrEff/(1+snrEff*snrEff);
+    return HnTrue[i]*gamma2;
+  });
+  // H2: biased UP by output noise
+  const H2=fArr.map((f,i)=>{
+    const r=f/fn;
+    const snrEff=HnTrue[i]*snrOut*sqrtN;
+    const gamma2=snrEff*snrEff/(1+snrEff*snrEff);
+    return HnTrue[i]*(2-gamma2);
+  });
+  // Hv = geometric mean
+  const Hv=H1.map((v,i)=>Math.sqrt(v*H2[i]));
+  // Coherence
+  const coh=H1.map((v,i)=>Math.min(v/Math.max(H2[i],1e-9),1));
+
+  const fnIdx=Math.round(NF*(fn-fmin)/(fmax-fmin));
+  const h1fn=H1[Math.min(fnIdx,NF-1)];
+  const h2fn=H2[Math.min(fnIdx,NF-1)];
+  const cohFn=coh[Math.min(fnIdx,NF-1)];
+  const errPct=Math.abs(h2fn-h1fn)/Math.max(h2fn,1e-9)*100;
+  document.getElementById('m8-h1-card').textContent=formatValue(h1fn*Hmax*1000)+' mm/N';
+  document.getElementById('m8-h2-card').textContent=formatValue(h2fn*Hmax*1000)+' mm/N';
+  document.getElementById('m8-coh-card').textContent=formatValue(cohFn);
+  document.getElementById('m8-err-card').textContent=formatValue(errPct)+' %';
+
+  Plotly.react('chart-m8-frf',[
+    {x:fArr,y:HnTrue,mode:'lines',name:'H_real (verdade)',line:{color:'#ffffff',width:3,dash:'dot'}},
+    {x:fArr,y:H1,mode:'lines',name:'H1 = S_xy/S_xx',line:{color:'#3b82f6',width:2}},
+    {x:fArr,y:H2,mode:'lines',name:'H2 = S_yy/S_yx',line:{color:'#f97316',width:2}},
+    {x:fArr,y:Hv,mode:'lines',name:'Hv = √(H1·H2)',line:{color:'#a78bfa',width:2}}
+  ],BL('Frequência (Hz)','|H| Normalizado',{
+    title:{text:'Estimadores FRF — '+avgN+' média'+(avgN>1?'s':''),font:{color:'#94a3b8',size:12}},
+    legend:{font:{color:'#94a3b8',size:9},bgcolor:'rgba(0,0,0,0)'},yaxis:{range:[0,1.25]}
+  }),PLO);
+
+  const lcoh=BL('Frequência (Hz)','γ²(f)');lcoh.yaxis.range=[0,1.1];
+  lcoh.shapes=[{type:'line',x0:fmin,x1:fmax,y0:0.9,y1:0.9,line:{color:'#fbbf24',width:1.5,dash:'dot'}}];
+  lcoh.annotations=[{x:fmin+(fmax-fmin)*0.05,y:0.93,text:'γ²=0,90',showarrow:false,font:{color:'#fbbf24',size:9,family:'monospace'},xanchor:'left'}];
+  Plotly.react('chart-m8-coh',[
+    {x:fArr,y:coh,mode:'lines',name:'γ²(f)',line:{color:'#4ade80',width:2.5},fill:'tozeroy',fillcolor:'rgba(74,222,128,.1)'},
+    {x:[fn],y:[cohFn],mode:'markers',name:`γ²(fₙ)=${formatValue(cohFn)}`,marker:{color:'#a78bfa',size:12,symbol:'diamond',line:{color:'#fff',width:1.5}}}
+  ],lcoh,PLO);
+}
+function presetM8(n){
+  if(n===1){document.getElementById('m8-snrin').value=55;document.getElementById('m8-snrout').value=55;document.getElementById('m8-avg').value=3;document.getElementById('m8-fn').value=10;document.getElementById('m8-zeta').value=2;}
+  else if(n===2){document.getElementById('m8-snrin').value=12;document.getElementById('m8-snrout').value=55;document.getElementById('m8-avg').value=1;document.getElementById('m8-fn').value=10;document.getElementById('m8-zeta').value=2;}
+  else{document.getElementById('m8-snrin').value=55;document.getElementById('m8-snrout').value=10;document.getElementById('m8-avg').value=1;document.getElementById('m8-fn').value=10;document.getElementById('m8-zeta').value=2;}
+  updateM8();
+}
+
+// ═══════════════════════════════════════════
+// MÓDULO 9 — OMA / FDD
+// ═══════════════════════════════════════════
+const S9={on:false,t:0,raf:null,prev:0};
+
+function updateM9(){
+  const f1=+document.getElementById('m9-f1').value;
+  const z=+document.getElementById('m9-zeta').value/100;
+  const Ns=+document.getElementById('m9-ns').value;
+  const noise=+document.getElementById('m9-noise').value/100;
+  const Nm=+document.getElementById('m9-nm').value;
+  document.getElementById('m9-f1-lbl').textContent=formatValue(f1)+' Hz';
+  document.getElementById('m9-zeta-lbl').textContent=formatValue(z*100)+' %';
+  document.getElementById('m9-ns-lbl').textContent=Ns;
+  document.getElementById('m9-noise-lbl').textContent=formatValue(noise*100)+' %';
+  document.getElementById('m9-nm-lbl').textContent=Nm;
+  document.getElementById('m9-ns-card').textContent=Ns;
+
+  const NF=600;const fmax=Nm*Nm*f1*1.6;
+  const fs=linspace(0.01,fmax,NF);
+  // Sensor positions on beam
+  const xs=Array.from({length:Ns},(_,i)=>(i+1)/(Ns+1));
+  // Mode shapes at sensor positions
+  const phi=(n,x)=>Math.sin(n*Math.PI*x);
+  // Build 1st singular value of Gyy: σ1(ω)
+  // For well-separated modes: σ1(f) ≈ Σ_n |Hn(f)|² · (Σ_i φn²(xi))
+  const sv1=fs.map(f=>{
+    let s=0;
+    for(let n=1;n<=Nm;n++){
+      const fn2=n*n*f1;const wn=2*Math.PI*fn2;const r=f/fn2;
+      const Hn2=1/((1-r*r)**2+(2*z*r)**2);
+      const spatialPow=xs.reduce((a,x)=>a+phi(n,x)**2,0);
+      s+=Hn2*spatialPow;
+    }
+    // Normalize + noise floor
+    return s+noise*Math.max(...Array.from({length:NF},(_,i)=>{let v=0;for(let n=1;n<=Nm;n++){const fn2=n*n*f1;const wn2=2*Math.PI*fn2;const r=fs[i]/fn2;v+=1/((1-r*r)**2+(2*z*r)**2)*xs.reduce((a,x)=>a+phi(n,x)**2,0);}return v;}))*0.01;
+  });
+  const sv1max=Math.max(...sv1);const sv1n=sv1.map(v=>v/sv1max);
+  // All singular values (2nd,3rd): drop off faster
+  const sv2=fs.map((f,i)=>sv1n[i]*0.1*(1+0.5*Math.sin(f*0.7)));
+  const sv3=fs.map((f,i)=>sv1n[i]*0.03*(1+0.3*Math.cos(f*1.2)));
+
+  // Find peaks in sv1
+  const peaks=[];
+  for(let i=2;i<NF-2;i++){if(sv1n[i]>sv1n[i-1]&&sv1n[i]>sv1n[i+1]&&sv1n[i]>0.15){peaks.push({f:fs[i],v:sv1n[i]});}}
+  const topPeaks=peaks.sort((a,b)=>b.v-a.v).slice(0,Nm);
+  const f1id=topPeaks.length>0?topPeaks.reduce((a,b)=>a.f<b.f?a:b).f:f1;
+  const f2id=topPeaks.length>1?topPeaks.filter(p=>p.f>f1id*1.5).reduce((a,b)=>a&&a.f<b.f?a:b,null)?.f||f1id*4:f1id*4;
+  document.getElementById('m9-f1-card').textContent=formatValue(f1id)+' Hz';
+  document.getElementById('m9-f2-card').textContent=formatValue(f2id)+' Hz';
+  const errF1=Math.abs(f1id-f1)/f1*100;
+  document.getElementById('m9-err-card').textContent=formatValue(errF1+(noise*20))+' %';
+
+  const lsv=BL('Frequência (Hz)','Valor Singular σ(f) [normalizado]');
+  lsv.yaxis.range=[0,1.2];
+  const shapesSV=topPeaks.map(p=>({type:'line',x0:p.f,x1:p.f,y0:0,y1:p.v,line:{color:'#fbbf24',width:1.5,dash:'dot'}}));
+  const annSV=topPeaks.map((p,i)=>({x:p.f,y:p.v+0.08,text:'fₙ≈'+formatValue(p.f)+' Hz',showarrow:false,font:{color:'#fbbf24',size:9,family:'monospace'}}));
+  lsv.shapes=shapesSV;lsv.annotations=annSV;
+  Plotly.react('chart-m9-sv',[
+    {x:fs,y:sv1n,mode:'lines',name:'σ₁(f) — 1º Valor Singular',line:{color:'#3b82f6',width:2.5},fill:'tozeroy',fillcolor:'rgba(59,130,246,.12)'},
+    {x:fs,y:sv2,mode:'lines',name:'σ₂(f)',line:{color:'#a78bfa',width:1.5}},
+    {x:fs,y:sv3,mode:'lines',name:'σ₃(f)',line:{color:'#6b7280',width:1}}
+  ],lsv,PLO);
+
+  // Mode shapes: at each identified frequency, plot the mode shape
+  const Nx=50;const xbeam=linspace(0,1,Nx);
+  const modeTraces=[];
+  const modeColors=['#3b82f6','#a78bfa','#f97316','#22c55e'];
+  const identifiedFreqs=topPeaks.sort((a,b)=>a.f-b.f).slice(0,Nm);
+  identifiedFreqs.forEach((pk,idx)=>{
+    // Which mode is this closest to?
+    let bestN=1,bestErr=1e9;
+    for(let n=1;n<=4;n++){const err=Math.abs(pk.f-n*n*f1);if(err<bestErr){bestErr=err;bestN=n;}}
+    const noiseAmp=noise*0.3;
+    const modeY=xbeam.map(x=>phi(bestN,x)+(Math.random()-0.5)*noiseAmp);
+    modeTraces.push({x:xbeam,y:modeY,mode:'lines',name:`Modo ${bestN} (${formatValue(pk.f)} Hz)`,line:{color:modeColors[idx]||'#94a3b8',width:2.5}});
+    // Sensor dots
+    const sxDots=xs;const syDots=xs.map(x=>phi(bestN,x)+(Math.random()-0.5)*noiseAmp);
+    modeTraces.push({x:sxDots,y:syDots,mode:'markers',name:`Sensores M${bestN}`,marker:{color:modeColors[idx]||'#94a3b8',size:8,symbol:'circle',line:{color:'#fff',width:1}},showlegend:false});
+  });
+  modeTraces.push({x:[0,1],y:[0,0],mode:'lines',line:{color:'#374151',width:1,dash:'dash'},showlegend:false});
+  Plotly.react('chart-m9-modes',modeTraces,BL('x / L','Forma Modal φ(x)',{
+    title:{text:'Formas Modais Identificadas pelo FDD',font:{color:'#94a3b8',size:12}},
+    legend:{font:{color:'#94a3b8',size:9},bgcolor:'rgba(0,0,0,0)'},
+    yaxis:{range:[-1.4,1.4]},
+    xaxis:{tickvals:[0,0.25,0.5,0.75,1],ticktext:['0','L/4','L/2','3L/4','L']}
+  }),PLO);
+  if(!S9.on)drawM9cv();
+}
+
+function drawM9cv(){
+  const r=cvSetup('cv-m9');if(!r)return;
+  const{ctx,W,H}=r;
+  cvGrid(ctx,0,0,W,H,14,4);
+  const t=S9.t;
+  const f1=+document.getElementById('m9-f1').value;
+  const z=+document.getElementById('m9-zeta').value/100;
+  const Ns=+document.getElementById('m9-ns').value;
+  const noise=+document.getElementById('m9-noise').value/100;
+  // Beam
+  const bx0=60,bx1=W-60,by=H*0.55;
+  ctx.fillStyle='#1e3a5f';ctx.fillRect(bx0,by-6,bx1-bx0,12);
+  ctx.strokeStyle='#3b82f6';ctx.lineWidth=1.5;ctx.strokeRect(bx0,by-6,bx1-bx0,12);
+  // Deformed shape (superposition of first 3 modes with ambient excitation)
+  ctx.beginPath();
+  const Nx=80;
+  for(let i=0;i<=Nx;i++){
+    const xi=i/Nx;const xc=bx0+xi*(bx1-bx0);
+    let yv=0;
+    for(let n=1;n<=3;n++){
+      const fn2=n*n*f1;
+      const An=1/n*(1+noise*(Math.random()-0.5)*0.5);
+      yv+=An*Math.exp(-z*fn2*t*0.1)*Math.sin(2*Math.PI*fn2*t-xi*n*2)*Math.sin(n*Math.PI*xi);
+    }
+    const yc=by-yv*H*0.15;
+    i===0?ctx.moveTo(xc,yc):ctx.lineTo(xc,yc);
+  }
+  ctx.strokeStyle='#60a5fa';ctx.lineWidth=2;ctx.stroke();
+  // Supports
+  supportTop(ctx,bx0,by+6,35);groundLine(ctx,bx0,by+22,35);
+  supportTop(ctx,bx1,by+6,35);groundLine(ctx,bx1,by+22,35);
+  // Sensors with signal bars
+  for(let i=0;i<Ns;i++){
+    const xi=(i+1)/(Ns+1);const sx=bx0+xi*(bx1-bx0);
+    // Sensor body
+    ctx.fillStyle='#f97316';ctx.fillRect(sx-4,by-22,8,12);
+    ctx.fillStyle='#7c3aed';ctx.fillRect(sx-1,by-22,2,-12);
+    // Signal bar (animated)
+    let sig=0;for(let n=1;n<=3;n++){const fn2=n*n*f1;sig+=Math.sin(n*Math.PI*xi)*Math.sin(2*Math.PI*fn2*t)*(1/n);}
+    const barH=Math.abs(sig)*14;const barY=H*0.18-barH;
+    ctx.fillStyle='rgba(96,165,250,0.8)';ctx.fillRect(sx-3,barY,6,barH);
+    ctx.font='7px monospace';ctx.fillStyle='#94a3b8';ctx.textAlign='center';ctx.fillText('S'+(i+1),sx,H*0.15);
+  }
+  // Wind/traffic arrows (ambient excitation)
+  for(let i=0;i<4;i++){
+    const ax=bx0+(bx1-bx0)*0.2*i+60;
+    const ay=H*0.08+Math.sin(t*2+i)*8;
+    ctx.beginPath();ctx.strokeStyle='rgba(251,191,36,0.5)';ctx.lineWidth=1.5;
+    ctx.moveTo(ax,ay);ctx.lineTo(ax,ay+16);ctx.stroke();
+    ctx.beginPath();ctx.fillStyle='rgba(251,191,36,0.5)';
+    ctx.moveTo(ax,ay+20);ctx.lineTo(ax-4,ay+12);ctx.lineTo(ax+4,ay+12);ctx.closePath();ctx.fill();
+  }
+  ctx.textAlign='left';ctx.font='bold 10px monospace';ctx.fillStyle='#fbbf24';ctx.fillText('⬇ Excitação Ambiental (desconhecida)',bx0,H*0.07);
+  ctx.fillStyle='#94a3b8';ctx.fillText('OMA: identificar fₙ e formas modais SEM conhecer a força',8,H-8);
+  ctx.fillStyle='#60a5fa';ctx.fillText('t='+formatValue(t)+' s',W-80,16);
+}
+
+function m9Loop(ts){if(!S9.on)return;const dt=S9.prev?(ts-S9.prev)/1000:0;S9.prev=ts;S9.t+=dt;drawM9cv();S9.raf=requestAnimationFrame(m9Loop);}
+function m9Toggle(){S9.on=!S9.on;const b=document.getElementById('btn-m9-play');if(b)b.textContent=S9.on?'⏸ Pausar':'▶ Iniciar';if(S9.on){S9.prev=0;S9.raf=requestAnimationFrame(m9Loop);}else cancelAnimationFrame(S9.raf);}
+function m9Reset(){cancelAnimationFrame(S9.raf);S9.on=false;S9.t=0;S9.prev=0;const b=document.getElementById('btn-m9-play');if(b)b.textContent='▶ Iniciar';drawM9cv();}
+function presetM9(n){
+  if(n===1){document.getElementById('m9-f1').value=2;document.getElementById('m9-zeta').value=2;document.getElementById('m9-ns').value=4;document.getElementById('m9-noise').value=5;document.getElementById('m9-nm').value=3;}
+  else if(n===2){document.getElementById('m9-f1').value=2;document.getElementById('m9-zeta').value=2;document.getElementById('m9-ns').value=4;document.getElementById('m9-noise').value=35;document.getElementById('m9-nm').value=3;}
+  else{document.getElementById('m9-f1').value=2;document.getElementById('m9-zeta').value=2;document.getElementById('m9-ns').value=6;document.getElementById('m9-noise').value=5;document.getElementById('m9-nm').value=2;}
+  m9Reset();updateM9();
+}
+
+// ═══════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════
-window.addEventListener('resize',()=>{if(!S1.on)drawM1cv();if(!S2.on)drawM2cv();if(!S3.on)drawM3cv();if(!S4.on)drawM4cv();if(!S5.on)drawM5cv();if(!S6.on)drawM6cv();});
-document.addEventListener('DOMContentLoaded',()=>{updateM1();updateM2();updateM3();updateM4();drawM1cv();drawM2cv();drawM3cv();drawM4cv();updateM5();updateM6();});
+window.addEventListener('resize',()=>{if(!S1.on)drawM1cv();if(!S2.on)drawM2cv();if(!S3.on)drawM3cv();if(!S4.on)drawM4cv();if(!S5.on)drawM5cv();if(!S6.on)drawM6cv();if(!S7.on)drawM7cv();if(!S9.on)drawM9cv();});
+document.addEventListener('DOMContentLoaded',()=>{updateM1();updateM2();updateM3();updateM4();drawM1cv();drawM2cv();drawM3cv();drawM4cv();updateM5();updateM6();updateM7();updateM8();updateM9();});
 </script>
 </body>
 </html>
